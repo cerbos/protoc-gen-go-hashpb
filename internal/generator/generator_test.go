@@ -5,17 +5,20 @@ package generator_test
 
 import (
 	"crypto/sha256"
+	"encoding/hex"
 	"fmt"
 	"hash"
 	"testing"
 	"time"
 
-	"github.com/cerbos/protoc-gen-go-hashpb/internal/pb"
 	"github.com/cespare/xxhash/v2"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
+	"google.golang.org/protobuf/types/known/structpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 	"google.golang.org/protobuf/types/known/wrapperspb"
+
+	"github.com/cerbos/protoc-gen-go-hashpb/internal/pb"
 )
 
 type Hashable interface {
@@ -62,10 +65,8 @@ func TestHashPB(t *testing.T) {
 	}
 
 	for _, o := range options {
-		o := o
 		t.Run(o.name, func(t *testing.T) {
 			for _, tc := range testCases {
-				tc := tc
 				t.Run(tc.name, func(t *testing.T) {
 					h := o.hashFn()
 					tc.input.HashPB(h, nil)
@@ -77,7 +78,6 @@ func TestHashPB(t *testing.T) {
 				})
 			}
 		})
-
 	}
 }
 
@@ -137,7 +137,6 @@ func TestIgnore(t *testing.T) {
 	}
 
 	for _, tc := range testCases {
-		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			input := tc.input()
 			h3 := sum64(input, nil)
@@ -152,6 +151,56 @@ func TestIgnore(t *testing.T) {
 				t.Fatalf("Expected h4 == h5. Was h4=%d h5=%d", h4, h5)
 			}
 		})
+	}
+}
+
+func TestWKTDefaultValues(t *testing.T) {
+	values := []struct {
+		name  string
+		value *structpb.Value
+	}{
+		{
+			name:  "bool",
+			value: structpb.NewBoolValue(false),
+		},
+		{
+			name:  "number",
+			value: structpb.NewNumberValue(0),
+		},
+		{
+			name:  "string",
+			value: structpb.NewStringValue(""),
+		},
+		{
+			name:  "null",
+			value: structpb.NewNullValue(),
+		},
+		{
+			name:  "list",
+			value: structpb.NewListValue(&structpb.ListValue{}),
+		},
+		{
+			name:  "struct",
+			value: structpb.NewStructValue(&structpb.Struct{}),
+		},
+	}
+
+	results := make(map[string]string, len(values))
+	for _, v := range values {
+		proto := &pb.TestAllTypes{SingleValue: v.value}
+		hasher := sha256.New()
+		proto.HashPB(hasher, nil)
+		results[v.name] = hex.EncodeToString(hasher.Sum(nil))
+	}
+
+	for _, v1 := range values {
+		for _, v2 := range values {
+			t.Run(v1.name+"/"+v2.name, func(t *testing.T) {
+				if v1.name != v2.name && results[v1.name] == results[v2.name] {
+					t.Fatalf("hash of %s shouldn't equal hash of %s [%s]", v1.name, v2.name, results[v1.name])
+				}
+			})
+		}
 	}
 }
 

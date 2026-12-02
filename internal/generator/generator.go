@@ -236,6 +236,7 @@ func (g *codegen) genOneOfField(gf *protogen.GeneratedFile, field *protogen.Fiel
 	gf.P("switch t := ", fieldName, ".(type) {")
 	for _, f := range field.Oneof.Fields {
 		gf.P("case *", f.GoIdent, ":")
+		gf.P("_, _ = hasher.Write([]byte(\"", f.GoName, "\"))")
 		g.genSingularField(gf, f.Desc, "t."+f.GoName)
 	}
 	gf.P("}")
