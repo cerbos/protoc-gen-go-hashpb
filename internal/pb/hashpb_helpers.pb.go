@@ -250,10 +250,12 @@ func cerbos_hashpb_test_TestAllTypes_hashpb_sum(m *TestAllTypes, hasher hash.Has
 		if _, ok := ignore["cerbos.hashpb.test.TestAllTypes.nested_type"]; !ok {
 			switch t := m.NestedType.(type) {
 			case *TestAllTypes_SingleNestedMessage:
+				_, _ = hasher.Write([]byte("SingleNestedMessage"))
 				if t.SingleNestedMessage != nil {
 					cerbos_hashpb_test_TestAllTypes_NestedMessage_hashpb_sum(t.SingleNestedMessage, hasher, ignore, b)
 				}
 			case *TestAllTypes_SingleNestedEnum:
+				_, _ = hasher.Write([]byte("SingleNestedEnum"))
 				_, _ = hasher.Write(protowire.AppendVarint(b[:0], uint64(t.SingleNestedEnum)))
 			}
 		}
@@ -733,19 +735,25 @@ func google_protobuf_Value_hashpb_sum(m *structpb.Value, hasher hash.Hash, ignor
 		if _, ok := ignore["google.protobuf.Value.kind"]; !ok {
 			switch t := m.Kind.(type) {
 			case *structpb.Value_NullValue:
+				_, _ = hasher.Write([]byte("NullValue"))
 				_, _ = hasher.Write(protowire.AppendVarint(b[:0], uint64(t.NullValue)))
 			case *structpb.Value_NumberValue:
+				_, _ = hasher.Write([]byte("NumberValue"))
 				_, _ = hasher.Write(protowire.AppendFixed64(b[:0], math.Float64bits(t.NumberValue)))
 			case *structpb.Value_StringValue:
+				_, _ = hasher.Write([]byte("StringValue"))
 				_, _ = hasher.Write(protowire.AppendVarint(b[:0], uint64(len(t.StringValue))))
 				_, _ = hasher.Write(unsafe.Slice(unsafe.StringData(t.StringValue), len(t.StringValue)))
 			case *structpb.Value_BoolValue:
+				_, _ = hasher.Write([]byte("BoolValue"))
 				_, _ = hasher.Write(protowire.AppendVarint(b[:0], protowire.EncodeBool(t.BoolValue)))
 			case *structpb.Value_StructValue:
+				_, _ = hasher.Write([]byte("StructValue"))
 				if t.StructValue != nil {
 					google_protobuf_Struct_hashpb_sum(t.StructValue, hasher, ignore, b)
 				}
 			case *structpb.Value_ListValue:
+				_, _ = hasher.Write([]byte("ListValue"))
 				if t.ListValue != nil {
 					google_protobuf_ListValue_hashpb_sum(t.ListValue, hasher, ignore, b)
 				}
